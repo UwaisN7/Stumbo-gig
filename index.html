@@ -3,39 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stumbo Pop — Scroll Wrap</title>
+  <title>STUMBO POP // OVERDRIVE WRAP</title>
   <style>
     :root {
-      --sky-top: #7dd3fc;
-      --sky-bottom: #e0f2fe;
       --candy-light: #ff4d6d;
       --candy-main: #e11d48;
       --candy-dark: #881337;
       --wrap-base: #ff1e56;
       --wrap-stripe-1: #ffd60a;
       --wrap-stripe-2: #00bbf9;
+      --neon-accent: #ff1e56;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
     }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #0f172a;
+      background: #050811;
+      color: #ffffff;
       overflow-x: hidden;
     }
 
-    /* Tall scroll runway that drives the animation progress */
     .scroll-runway {
-      height: 420vh;
+      height: 460vh;
       position: relative;
     }
 
-    /* Sticky viewport stage */
     .stage {
       position: sticky;
       top: 0;
@@ -46,119 +44,300 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 78%, #fef3c7 100%);
+      background: linear-gradient(180deg, #0284c7 0%, #7dd3fc 65%, #e0f2fe 100%);
+      transition: filter 0.15s ease;
     }
 
-    /* Soft drifting clouds */
+    /* Dynamic sky layers for smooth crossfade */
+    .sky-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.1s linear;
+    }
+    .sky-day {
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 55%, #bae6fd 100%);
+      opacity: 1;
+    }
+    .sky-sunset {
+      background: linear-gradient(180deg, #3b0764 0%, #be185d 52%, #f59e0b 100%);
+      opacity: 0;
+    }
+    .sky-neon {
+      background: radial-gradient(circle at 50% 48%, #2e1065 0%, #0f172a 58%, #030712 100%);
+      opacity: 0;
+    }
+
+    /* Neon synthwave floor grid (appears near 100%) */
+    .neon-grid {
+      position: absolute;
+      bottom: -10%;
+      left: -25%;
+      width: 150%;
+      height: 46%;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 63, 94, 0.45) 1px, transparent 1px);
+      background-size: 48px 36px;
+      transform: perspective(360px) rotateX(62deg);
+      transform-origin: top center;
+      opacity: 0;
+      pointer-events: none;
+      animation: gridScroll 1.4s linear infinite;
+    }
+
+    @keyframes gridScroll {
+      from { background-position: 0 0; }
+      to   { background-position: 0 36px; }
+    }
+
+    /* Radial spotlight behind sweet */
+    .spotlight {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--neon-accent) 0%, transparent 68%);
+      opacity: 0.15;
+      filter: blur(28px);
+      pointer-events: none;
+      transform: scale(0.8);
+    }
+
+    /* Parallax clouds */
     .cloud {
       position: absolute;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.8);
       border-radius: 999px;
-      filter: blur(1px);
       pointer-events: none;
     }
-    .cloud::before,
-    .cloud::after {
+    .cloud::before, .cloud::after {
       content: "";
       position: absolute;
       background: inherit;
       border-radius: 50%;
     }
-    .cloud-1 {
-      width: 140px;
-      height: 42px;
-      top: 14%;
-      left: 12%;
-    }
-    .cloud-1::before { width: 64px; height: 64px; top: -30px; left: 20px; }
-    .cloud-1::after  { width: 48px; height: 48px; top: -20px; left: 70px; }
+    .cloud-1 { width: 150px; height: 44px; top: 14%; left: 10%; }
+    .cloud-1::before { width: 68px; height: 68px; top: -32px; left: 22px; }
+    .cloud-1::after  { width: 50px; height: 50px; top: -22px; left: 74px; }
 
-    .cloud-2 {
-      width: 170px;
-      height: 48px;
-      top: 24%;
-      right: 10%;
-    }
-    .cloud-2::before { width: 76px; height: 76px; top: -36px; left: 28px; }
-    .cloud-2::after  { width: 54px; height: 54px; top: -22px; left: 88px; }
+    .cloud-2 { width: 185px; height: 52px; top: 24%; right: 9%; }
+    .cloud-2::before { width: 82px; height: 82px; top: -38px; left: 30px; }
+    .cloud-2::after  { width: 58px; height: 58px; top: -24px; left: 96px; }
 
-    /* Minimal HUD */
+    /* Fullscreen Particle & Speed-Line Canvas */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* Top HUD */
     .hud-top {
       position: absolute;
-      top: 20px;
-      left: 24px;
-      right: 24px;
+      top: 18px;
+      left: 20px;
+      right: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 10;
-      pointer-events: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 15;
     }
 
-    .badge {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
+
+    .streak-pill {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border: 1px solid #fef08a;
+      color: #fff;
+    }
+
+    .sfx-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .sfx-btn:hover { transform: scale(1.06); }
+    .sfx-btn.muted { opacity: 0.55; }
 
     .flavors {
       display: flex;
-      gap: 8px;
-      pointer-events: auto;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
     }
 
     .flavor-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 2.5px solid #fff;
+      border: 2px solid #fff;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
       transition: transform 0.15s ease;
     }
-    .flavor-btn:hover { transform: scale(1.15); }
-    .flavor-btn.active { outline: 2.5px solid #0f172a; }
+    .flavor-btn:hover { transform: scale(1.18); }
+    .flavor-btn.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2.5px #ffd60a;
+    }
 
     /* Main SVG Canvas */
     #scene {
-      width: min(92vw, 440px);
+      width: min(92vw, 450px);
       height: auto;
-      max-height: 82vh;
-      z-index: 5;
+      max-height: 80vh;
+      z-index: 6;
       overflow: visible;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
     }
 
-    /* Bottom scroll prompt & progress bar */
-    .hud-bottom {
+    /* Interactive Overdrive Finisher Overlay */
+    .overdrive-panel {
       position: absolute;
-      bottom: 24px;
+      bottom: 86px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      z-index: 10;
-      transition: opacity 0.3s ease;
+      z-index: 16;
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .overdrive-panel.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .mash-btn {
+      background: linear-gradient(135deg, #ffd60a 0%, #ff6b00 100%);
+      color: #0f172a;
+      border: 3px solid #ffffff;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 214, 10, 0.75);
+      animation: pulseBtn 0.65s infinite alternate;
+    }
+    .mash-btn:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes pulseBtn {
+      from { transform: scale(1); }
+      to   { transform: scale(1.07); }
+    }
+
+    .twist-meter-wrap {
+      width: 220px;
+      height: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .twist-meter-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #ffd60a, #ff1e56);
+      transition: width 0.08s ease-out;
+    }
+
+    /* Rank Stamp Banner */
+    .rank-banner {
+      position: absolute;
+      top: 15%;
+      z-index: 14;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(2.2) rotate(-8deg);
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .rank-banner.show {
+      opacity: 1;
+      transform: scale(1) rotate(-4deg);
+    }
+    .rank-title {
+      font-size: clamp(2.1rem, 6vw, 3.4rem);
+      font-weight: 950;
+      font-style: italic;
+      color: #ffd60a;
+      text-shadow: 0 4px 0 #be123c, 0 0 30px rgba(255, 214, 10, 0.85);
+      letter-spacing: 0.04em;
+    }
+    .rank-sub {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px 14px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      position: absolute;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
     }
 
     .scroll-hint {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #1e293b;
-      background: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px 16px;
       border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(8px);
     }
 
     .progress-track {
-      width: 180px;
-      height: 6px;
-      background: rgba(15, 23, 42, 0.15);
+      width: 210px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -166,213 +345,564 @@
     .progress-fill {
       width: 0%;
       height: 100%;
-      background: #e11d48;
+      background: linear-gradient(90deg, #38bdf8, #ffd60a, #ff1e56);
       border-radius: 999px;
     }
-
-    /* ---- Extras ---- */
-    .streaks { position:absolute; inset:0; opacity:0; pointer-events:none; overflow:hidden; z-index:2; }
-    .streak { position:absolute; top:0; width:2px; border-radius:2px;
-      background:linear-gradient(180deg, transparent, rgba(255,255,255,.85));
-      animation: rush linear infinite; }
-    @keyframes rush { from { transform:translateY(110vh); } to { transform:translateY(-40vh); } }
-
-    .big-title { position:absolute; top:11%; left:50%; z-index:8; opacity:0; pointer-events:none;
-      transform:translate(-50%,20px); text-align:center; color:#fff; font-weight:900;
-      font-size:clamp(2.2rem,8vw,4.8rem); letter-spacing:.02em; line-height:1;
-      text-shadow:0 3px 0 #e11d48, 0 6px 18px rgba(15,23,42,.35); }
-    .big-title small { display:block; margin-top:10px; font-size:.9rem; font-weight:700;
-      letter-spacing:.12em; text-transform:uppercase; text-shadow:0 2px 8px rgba(15,23,42,.45); }
-
-    .btn-row { display:flex; gap:8px; }
-    .pill-btn { font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; border:0;
-      padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.9); color:#0f172a;
-      box-shadow:0 4px 12px rgba(0,0,0,.1); transition:transform .15s ease; }
-    .pill-btn:hover { transform:translateY(-2px); }
-
-    .confetti { position:absolute; left:50%; top:48%; width:8px; height:12px; border-radius:2px;
-      pointer-events:none; z-index:9; }
   </style>
 </head>
 <body>
 
   <main class="scroll-runway" id="runway">
     <section class="stage" id="stage">
+      <!-- Atmosphere Crossfade Layers -->
+      <div class="sky-layer sky-day" id="skyDay"></div>
+      <div class="sky-layer sky-sunset" id="skySunset"></div>
+      <div class="sky-layer sky-neon" id="skyNeon"></div>
+      <div class="neon-grid" id="neonGrid"></div>
+      <div class="spotlight" id="spotlight"></div>
+
+      <!-- Clouds -->
       <div class="cloud cloud-1" id="cloud1"></div>
       <div class="cloud cloud-2" id="cloud2"></div>
-      <div class="streaks" id="streaks"></div>
-      <div class="big-title" id="bigTitle">WRAPPED.<small>Pop it · lick it · repeat</small></div>
 
+      <!-- Particle & Speedline Overlay -->
+      <canvas id="fxCanvas"></canvas>
+
+      <!-- Top HUD -->
       <div class="hud-top">
-        <div class="badge" id="statusText">SCROLL TO DROP WRAPPER</div>
-        <div class="flavors" aria-label="Choose Stumbo Flavour">
-          <button class="flavor-btn active" style="background:#e11d48" data-flavor="red" title="Racing Red"></button>
-          <button class="flavor-btn" style="background:#0284c7" data-flavor="blue" title="Blue Raspberry"></button>
-          <button class="flavor-btn" style="background:#7e22ce" data-flavor="purple" title="Black Cherry"></button>
-          <button class="flavor-btn" style="background:#16a34a" data-flavor="green" title="Cream Soda"></button>
+        <div class="hud-left">
+          <div class="pill" id="statusText">ALTITUDE: 10,000 FT</div>
+          <div class="pill streak-pill" id="streakText">STREAK: 0</div>
+        </div>
+        <div class="hud-right">
+          <button class="pill sfx-btn" id="sfxBtn" title="Toggle Procedural Sound">SFX: ON</button>
+          <div class="flavors" aria-label="Choose Stumbo Flavour">
+            <button class="flavor-btn active" style="background:#e11d48" data-flavor="red" title="Racing Red"></button>
+            <button class="flavor-btn" style="background:#0284c7" data-flavor="blue" title="Blue Raspberry"></button>
+            <button class="flavor-btn" style="background:#7e22ce" data-flavor="purple" title="Black Cherry"></button>
+            <button class="flavor-btn" style="background:#16a34a" data-flavor="green" title="Cream Soda"></button>
+            <button class="flavor-btn" style="background:#eab308" data-flavor="yellow" title="Pineapple"></button>
+            <button class="flavor-btn" style="background:#ec4899" data-flavor="pink" title="Bubblegum"></button>
+          </div>
         </div>
       </div>
 
+      <!-- Rank Stamp -->
+      <div class="rank-banner" id="rankBanner">
+        <div class="rank-title" id="rankTitle">SSS-STUMBO!</div>
+        <div class="rank-sub" id="rankSub">FACTORY SEALED · FRESH DROP</div>
+      </div>
+
+      <!-- Main Stumbo SVG -->
       <svg id="scene" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <!-- Candy sphere shading -->
           <radialGradient id="candyGrad" cx="35%" cy="30%" r="65%">
             <stop offset="0%" stop-color="var(--candy-light)" />
             <stop offset="55%" stop-color="var(--candy-main)" />
             <stop offset="100%" stop-color="var(--candy-dark)" />
           </radialGradient>
 
-          <!-- White plastic stick shading -->
           <linearGradient id="stickGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e2e8f0" />
+            <stop offset="0%" stop-color="#cbd5e1" />
             <stop offset="40%" stop-color="#ffffff" />
-            <stop offset="100%" stop-color="#cbd5e1" />
+            <stop offset="100%" stop-color="#94a3b8" />
           </linearGradient>
 
-          <!-- Cellophane gloss overlay -->
           <linearGradient id="cellophaneSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
-            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.05" />
-            <stop offset="65%" stop-color="#ffffff" stop-opacity="0.3" />
-            <stop offset="100%" stop-color="#000000" stop-opacity="0.18" />
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62" />
+            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06" />
+            <stop offset="65%" stop-color="#ffffff" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
           </linearGradient>
 
-          <!-- Dynamic clip path matching the morphing wrapper -->
           <clipPath id="wrapperClip">
             <path id="wrapperClipPath" d="" />
           </clipPath>
         </defs>
 
         <!-- Ground shadow -->
-        <ellipse id="groundShadow" cx="200" cy="458" rx="48" ry="10" fill="rgba(15, 23, 42, 0.16)" />
+        <ellipse id="groundShadow" cx="200" cy="462" rx="52" ry="11" fill="rgba(0, 0, 0, 0.25)" />
 
-        <!-- STUMBO LOLLIPOP -->
-        <g id="lollipop">
-          <!-- White stick -->
-          <rect x="193" y="292" width="14" height="162" rx="7" fill="url(#stickGrad)" />
-          <!-- Candy ball -->
-          <circle cx="200" cy="245" r="54" fill="url(#candyGrad)" />
-          <!-- Signature Stumbo equator ridge -->
-          <ellipse cx="200" cy="245" rx="55.5" ry="9" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3.5" />
-          <!-- Specular candy shine -->
-          <path d="M 168,218 A 38,38 0 0,1 196,202" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="6" stroke-linecap="round" />
-        </g>
-
-        <!-- FALLING & WRAPPING CELLOPHANE WRAPPER -->
-        <g id="wrapperGroup">
-          <!-- Clipped wrapper artwork -->
-          <g clip-path="url(#wrapperClip)">
-            <!-- Base wrapper color -->
-            <rect x="50" y="140" width="300" height="230" fill="var(--wrap-base)" />
-
-            <!-- Classic Stumbo diagonal stripes -->
-            <g transform="rotate(-18 200 245)">
-              <rect x="40" y="155" width="320" height="22" fill="var(--wrap-stripe-1)" />
-              <rect x="40" y="192" width="320" height="14" fill="var(--wrap-stripe-2)" />
-              <rect x="40" y="280" width="320" height="14" fill="var(--wrap-stripe-2)" />
-              <rect x="40" y="308" width="320" height="22" fill="var(--wrap-stripe-1)" />
-            </g>
-
-            <!-- Stumbo Logo Pill -->
-            <g id="stumboLogo" transform="translate(200, 245)">
-              <ellipse cx="0" cy="0" rx="46" ry="22" fill="#ffd60a" stroke="#ffffff" stroke-width="3.5" />
-              <text x="0" y="6" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="18" fill="#1e1b4b" letter-spacing="0.5">
-                STUMBO
-              </text>
-            </g>
-
-            <!-- Cellophane highlight & shading -->
-            <rect x="50" y="140" width="300" height="230" fill="url(#cellophaneSheen)" />
-
-            <!-- Twist crinkle lines (appear as wrapper cinches around stick) -->
-            <g id="twistCreases" opacity="0" stroke="#ffffff" stroke-linecap="round">
-              <path d="M 193,302 L 182,342" stroke-width="2" opacity="0.7" />
-              <path d="M 198,304 L 195,344" stroke-width="2.5" opacity="0.85" />
-              <path d="M 203,304 L 207,344" stroke-width="2" opacity="0.75" />
-              <path d="M 207,302 L 220,342" stroke-width="2" opacity="0.65" />
-              <!-- Tight neck band -->
-              <path d="M 190,304 Q 200,309 210,304" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="3" />
-            </g>
+        <!-- Whole Assembly Group (for launch & impact bounce) -->
+        <g id="assemblyGroup">
+          <!-- STUMBO LOLLIPOP -->
+          <g id="lollipopGroup">
+            <rect x="193" y="292" width="14" height="164" rx="7" fill="url(#stickGrad)" />
+            <circle cx="200" cy="245" r="54" fill="url(#candyGrad)" />
+            <ellipse cx="200" cy="245" rx="55.5" ry="9" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="3.5" />
+            <path d="M 168,218 A 38,38 0 0,1 196,202" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="6" stroke-linecap="round" />
           </g>
 
-          <!-- Crisp outer cellophane border -->
-          <path id="wrapperOutline" d="" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linejoin="round" />
-        </g>
+          <!-- FALLING & WRAPPING CELLOPHANE WRAPPER -->
+          <g id="wrapperGroup">
+            <g clip-path="url(#wrapperClip)">
+              <rect x="50" y="130" width="300" height="240" fill="var(--wrap-base)" />
 
-        <!-- Celebratory pop sparkles at 100% wrapped -->
-        <g id="sparkles" opacity="0" stroke="#ffd60a" stroke-width="3.5" stroke-linecap="round">
-          <line x1="125" y1="190" x2="110" y2="176" />
-          <line x1="275" y1="190" x2="290" y2="176" />
-          <line x1="118" y1="245" x2="98" y2="245" />
-          <line x1="282" y1="245" x2="302" y2="245" />
-          <line x1="200" y1="168" x2="200" y2="148" />
+              <g transform="rotate(-18 200 245)">
+                <rect x="30" y="152" width="340" height="22" fill="var(--wrap-stripe-1)" />
+                <rect x="30" y="190" width="340" height="14" fill="var(--wrap-stripe-2)" />
+                <rect x="30" y="280" width="340" height="14" fill="var(--wrap-stripe-2)" />
+                <rect x="30" y="308" width="340" height="22" fill="var(--wrap-stripe-1)" />
+              </g>
+
+              <g id="stumboLogo" transform="translate(200, 245)">
+                <ellipse cx="0" cy="0" rx="48" ry="23" fill="#ffd60a" stroke="#ffffff" stroke-width="3.5" />
+                <text x="0" y="6" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="18" fill="#1e1b4b" letter-spacing="0.5">
+                  STUMBO
+                </text>
+              </g>
+
+              <rect x="50" y="130" width="300" height="240" fill="url(#cellophaneSheen)" />
+
+              <g id="twistCreases" opacity="0" stroke="#ffffff" stroke-linecap="round">
+                <path d="M 193,302 L 180,344" stroke-width="2.2" opacity="0.75" />
+                <path d="M 198,304 L 195,346" stroke-width="2.6" opacity="0.9" />
+                <path d="M 203,304 L 207,346" stroke-width="2.2" opacity="0.8" />
+                <path d="M 207,302 L 222,344" stroke-width="2.2" opacity="0.7" />
+                <path d="M 189,304 Q 200,310 211,304" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="3.5" />
+              </g>
+            </g>
+
+            <path id="wrapperOutline" d="" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" stroke-linejoin="round" />
+          </g>
         </g>
       </svg>
 
-      <div class="hud-bottom" id="hudBottom">
-        <div class="scroll-hint" id="scrollHint">↓ Scroll down to wrap ↓</div>
+      <!-- Interactive Twist Overdrive Finisher -->
+      <div class="overdrive-panel" id="overdrivePanel">
+        <button class="mash-btn" id="mashBtn">⚡ MASH CLICK / SPACE TO TWIST! ⚡</button>
+        <div class="twist-meter-wrap">
+          <div class="twist-meter-fill" id="twistMeterFill"></div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD -->
+      <div class="hud-bottom">
+        <div class="scroll-hint" id="scrollHint">↓ SCROLL FAST TO DROP THE WRAPPER ↓</div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <div class="btn-row">
-          <button class="pill-btn" id="autoBtn">▶ Auto-play</button>
-          <button class="pill-btn" id="soundBtn">🔇 Sound off</button>
         </div>
       </div>
     </section>
   </main>
 
   <script>
+    // =========================================================
+    // 1. PROCEDURAL WEB AUDIO ENGINE (Zero external audio files)
+    // =========================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.noiseBuffer = null;
+        this.lastCrinkleTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          // Create 1.5s white noise buffer for wind & cellophane crinkles
+          const bufferSize = this.ctx.sampleRate * 1.5;
+          this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playWind(speedNorm) {
+        if (!this.enabled || !this.ctx || speedNorm < 0.05) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(220 + speedNorm * 650, now);
+        filter.Q.value = 2.5;
+
+        const gain = this.ctx.createGain();
+        const vol = Math.min(speedNorm * 0.14, 0.16);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(now, Math.random() * 0.8, 0.12);
+      }
+
+      playCrinkle(intensity = 1) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastCrinkleTime < 0.045) return;
+        this.lastCrinkleTime = now;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(2400 + Math.random() * 1800, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(Math.min(0.16 * intensity, 0.22), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        src.connect(hp).connect(gain).connect(this.ctx.destination);
+        src.start(now, Math.random() * 1.1, 0.06);
+      }
+
+      playImpactThud() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      playRatchet(step) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const freq = notes[Math.min(step, notes.length - 1)];
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.09);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+        this.playCrinkle(1.4);
+      }
+
+      playSealPopAndChord() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Bubblegum POP
+        const popOsc = this.ctx.createOscillator();
+        const popGain = this.ctx.createGain();
+        popOsc.type = "sine";
+        popOsc.frequency.setValueAtTime(260, now);
+        popOsc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+        popGain.gain.setValueAtTime(0.4, now);
+        popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        popOsc.connect(popGain).connect(this.ctx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.12);
+
+        // Victory Synth Arpeggio
+        const chord = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        chord.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const start = now + 0.05 + idx * 0.045;
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, start);
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(2600, start);
+
+          gain.gain.setValueAtTime(0.09, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+
+          osc.connect(lp).connect(gain).connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.58);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================
+    // 2. CANVAS PARTICLE, SHOCKWAVE & SPEEDLINE SYSTEM
+    // =========================================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let shockwaves = [];
+    let speedLines = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnSpeedLines(count, speed) {
+      for (let i = 0; i < count; i++) {
+        speedLines.push({
+          x: Math.random() * canvas.width,
+          y: canvas.height + Math.random() * 120,
+          len: 50 + Math.random() * 110,
+          vy: -(18 + speed * 26 + Math.random() * 12),
+          alpha: 0.2 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function spawnShockwave(color = "#ffd60a") {
+      shockwaves.push({
+        x: canvas.width / 2,
+        y: canvas.height * 0.48,
+        r: 30,
+        maxR: Math.min(canvas.width, canvas.height) * 0.48,
+        alpha: 0.9,
+        color
+      });
+    }
+
+    function spawnCelebrationBurst() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.48;
+      const colors = ["#ffd60a", "#ff1e56", "#00bbf9", "#4ade80", "#f472b6", "#ffffff"];
+
+      // Confetti & sparkles
+      for (let i = 0; i < 85; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 13;
+        particles.push({
+          type: "confetti",
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          size: 5 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+
+      // Floating bubblegum bubbles
+      for (let i = 0; i < 28; i++) {
+        particles.push({
+          type: "bubble",
+          x: cx + (Math.random() - 0.5) * 260,
+          y: cy + (Math.random() - 0.5) * 140,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(1.5 + Math.random() * 3.5),
+          size: 10 + Math.random() * 20,
+          color: i % 2 === 0 ? "#ff70a6" : "#70d6ff",
+          life: 1
+        });
+      }
+    }
+
+    function renderFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Speed lines
+      for (let i = speedLines.length - 1; i >= 0; i--) {
+        const s = speedLines[i];
+        s.y += s.vy;
+        s.alpha -= 0.025;
+        if (s.alpha <= 0 || s.y + s.len < 0) {
+          speedLines.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x, s.y + s.len);
+        ctx.stroke();
+      }
+
+      // Shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * 0.14;
+        sw.alpha -= 0.032;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 6 * sw.alpha;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.type === "confetti") {
+          p.vy += 0.28; // gravity
+          p.vx *= 0.98;
+          p.rot += p.vRot;
+          p.life -= 0.014;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        } else if (p.type === "bubble") {
+          p.x += Math.sin(p.y * 0.04) * 0.8;
+          p.life -= 0.008;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life * 0.75;
+          ctx.strokeStyle = "#ffffff";
+          ctx.fillStyle = p.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Bubble highlight
+          ctx.fillStyle = "rgba(255,255,255,0.7)";
+          ctx.beginPath();
+          ctx.arc(p.x - p.size * 0.32, p.y - p.size * 0.32, p.size * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderFX);
+    }
+    requestAnimationFrame(renderFX);
+
+    // =========================================================
+    // 3. MAIN ANIMATION, GAME FEEL & ENDLESS CONVEYOR LOGIC
+    // =========================================================
     const runway = document.getElementById("runway");
+    const stage = document.getElementById("stage");
+    const skyDay = document.getElementById("skyDay");
+    const skySunset = document.getElementById("skySunset");
+    const skyNeon = document.getElementById("skyNeon");
+    const neonGrid = document.getElementById("neonGrid");
+    const spotlight = document.getElementById("spotlight");
+    const assemblyGroup = document.getElementById("assemblyGroup");
+    const lollipopGroup = document.getElementById("lollipopGroup");
     const wrapperGroup = document.getElementById("wrapperGroup");
     const wrapperClipPath = document.getElementById("wrapperClipPath");
     const wrapperOutline = document.getElementById("wrapperOutline");
     const twistCreases = document.getElementById("twistCreases");
     const stumboLogo = document.getElementById("stumboLogo");
-    const sparkles = document.getElementById("sparkles");
     const progressFill = document.getElementById("progressFill");
     const statusText = document.getElementById("statusText");
+    const streakText = document.getElementById("streakText");
     const scrollHint = document.getElementById("scrollHint");
     const cloud1 = document.getElementById("cloud1");
     const cloud2 = document.getElementById("cloud2");
+    const overdrivePanel = document.getElementById("overdrivePanel");
+    const mashBtn = document.getElementById("mashBtn");
+    const twistMeterFill = document.getElementById("twistMeterFill");
+    const rankBanner = document.getElementById("rankBanner");
+    const rankTitle = document.getElementById("rankTitle");
+    const rankSub = document.getElementById("rankSub");
+    const sfxBtn = document.getElementById("sfxBtn");
 
-    // Helpers
-    const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
     const lerp = (a, b, t) => a + (b - a) * t;
     const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-    // Flavour presets
     const flavors = {
-      red:    { light: "#ff4d6d", main: "#e11d48", dark: "#881337", wrap: "#ff1e56", s1: "#ffd60a", s2: "#00bbf9" },
-      blue:   { light: "#38bdf8", main: "#0284c7", dark: "#0c4a6e", wrap: "#0096c7", s1: "#ffd60a", s2: "#ff4d6d" },
-      purple: { light: "#c084fc", main: "#7e22ce", dark: "#3b0764", wrap: "#6d28d9", s1: "#fde047", s2: "#f43f5e" },
-      green:  { light: "#4ade80", main: "#16a34a", dark: "#14532d", wrap: "#15803d", s1: "#fef08a", s2: "#38bdf8" }
+      red:    { name: "RACING RED",     light: "#ff4d6d", main: "#e11d48", dark: "#881337", wrap: "#ff1e56", s1: "#ffd60a", s2: "#00bbf9" },
+      blue:   { name: "BLUE RASPBERRY", light: "#38bdf8", main: "#0284c7", dark: "#0c4a6e", wrap: "#0096c7", s1: "#ffd60a", s2: "#ff4d6d" },
+      purple: { name: "BLACK CHERRY",   light: "#c084fc", main: "#7e22ce", dark: "#3b0764", wrap: "#6d28d9", s1: "#fde047", s2: "#f43f5e" },
+      green:  { name: "CREAM SODA",     light: "#4ade80", main: "#16a34a", dark: "#14532d", wrap: "#15803d", s1: "#fef08a", s2: "#38bdf8" },
+      yellow: { name: "PINEAPPLE",      light: "#fde047", main: "#eab308", dark: "#713f12", wrap: "#f59e0b", s1: "#ffffff", s2: "#e11d48" },
+      pink:   { name: "BUBBLEGUM",      light: "#f472b6", main: "#ec4899", dark: "#831843", wrap: "#db2777", s1: "#70d6ff", s2: "#ffd60a" }
     };
+    const flavorKeys = Object.keys(flavors);
+    let currentFlavorKey = "red";
+
+    function setFlavor(key) {
+      currentFlavorKey = key;
+      document.querySelectorAll(".flavor-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.flavor === key);
+      });
+      const f = flavors[key];
+      const root = document.documentElement.style;
+      root.setProperty("--candy-light", f.light);
+      root.setProperty("--candy-main", f.main);
+      root.setProperty("--candy-dark", f.dark);
+      root.setProperty("--wrap-base", f.wrap);
+      root.setProperty("--wrap-stripe-1", f.s1);
+      root.setProperty("--wrap-stripe-2", f.s2);
+      root.setProperty("--neon-accent", f.wrap);
+    }
 
     document.querySelectorAll(".flavor-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".flavor-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const f = flavors[btn.dataset.flavor];
-        const root = document.documentElement.style;
-        root.setProperty("--candy-light", f.light);
-        root.setProperty("--candy-main", f.main);
-        root.setProperty("--candy-dark", f.dark);
-        root.setProperty("--wrap-base", f.wrap);
-        root.setProperty("--wrap-stripe-1", f.s1);
-        root.setProperty("--wrap-stripe-2", f.s2);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.init();
+        sfx.playRatchet(2);
+        setFlavor(btn.dataset.flavor);
       });
     });
 
+    sfxBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.init();
+      sfx.enabled = !sfx.enabled;
+      sfxBtn.textContent = sfx.enabled ? "SFX: ON" : "SFX: OFF";
+      sfxBtn.classList.toggle("muted", !sfx.enabled);
+    });
+
+    // State variables
+    let lastScrollY = window.scrollY;
+    let landedTriggered = false;
+    let bouncePhase = 0;
+    let shakeTime = 0;
+    let twistCharge = 0; // 0 to 100
+    let twistHits = 0;
+    let isSealed = false;
+    let isLaunching = false;
+    let launchT = 0;
+    let streak = 0;
+
+    function triggerScreenShake(duration = 14) {
+      shakeTime = duration;
+    }
+
     function buildWrapperPath(wrapT, twistT) {
-      // Stage 1: Open flat sheet -> Stage 2: Draped over sphere
       const tlX = lerp(85, 142, wrapT);
       const tlY = lerp(195, 245, wrapT);
       const topCtrlY = lerp(180, 129, wrapT);
       const trX = lerp(315, 258, wrapT);
       const trY = lerp(195, 245, wrapT);
 
-      // Stage 2 -> Stage 3: Cheek curves & pinched neck around the stick
       const rCheekX = lerp(lerp(318, 258, wrapT), 258, twistT);
       const rCheekY = lerp(lerp(225, 278, wrapT), 282, twistT);
       const rNeckCtrlX = lerp(lerp(322, 252, wrapT), 230, twistT);
@@ -381,11 +911,11 @@
       const rNeckX = lerp(lerp(325, 242, wrapT), 207, twistT);
       const rNeckY = lerp(lerp(275, 315, wrapT), 305, twistT);
 
-      const rTailX = lerp(lerp(328, 246, wrapT), 225, twistT);
-      const rTailY = lerp(lerp(290, 336, wrapT), 344, twistT);
-      const tailMidY = lerp(lerp(278, 330, wrapT), 338, twistT);
+      const rTailX = lerp(lerp(328, 246, wrapT), 226, twistT);
+      const rTailY = lerp(lerp(290, 336, wrapT), 346, twistT);
+      const tailMidY = lerp(lerp(278, 330, wrapT), 339, twistT);
 
-      const lTailX = lerp(lerp(72, 154, wrapT), 175, twistT);
+      const lTailX = lerp(lerp(72, 154, wrapT), 174, twistT);
       const lTailY = rTailY;
 
       const lNeckX = lerp(lerp(75, 158, wrapT), 193, twistT);
@@ -408,205 +938,232 @@
       `;
     }
 
-    function updateScene() {
+    function crankTwist() {
+      if (isSealed || isLaunching) return;
+      sfx.init();
+
+      twistHits++;
+      twistCharge = clamp(twistCharge + 22, 0, 100);
+      twistMeterFill.style.width = `${twistCharge}%`;
+      sfx.playRatchet(twistHits);
+      triggerScreenShake(8);
+      bouncePhase = 0.6;
+
+      if (twistCharge >= 100) {
+        completeSeal();
+      }
+    }
+
+    function completeSeal() {
+      if (isSealed) return;
+      isSealed = true;
+      overdrivePanel.classList.remove("visible");
+
+      sfx.playSealPopAndChord();
+      triggerScreenShake(22);
+      spawnShockwave("#ffd60a");
+      setTimeout(() => spawnShockwave("#ff1e56"), 90);
+      spawnCelebrationBurst();
+
+      streak++;
+      streakText.textContent = `STREAK: ${streak}`;
+
+      const ranks = ["S-RANK WRAP!", "SS-STYLISH!", "SSS-STUMBO GOD!"];
+      rankTitle.textContent = ranks[Math.min(streak - 1, ranks.length - 1)];
+      rankSub.textContent = `${flavors[currentFlavorKey].name} · SEALED!`;
+      rankBanner.classList.add("show");
+
+      scrollHint.textContent = "🚀 LAUNCHING NEXT STUMBO IN 2S...";
+
+      // Launch & reset for endless loop
+      setTimeout(() => {
+        isLaunching = true;
+        launchT = 0;
+      }, 1700);
+    }
+
+    mashBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      crankTwist();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        const maxScroll = runway.offsetHeight - window.innerHeight;
+        const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+        if (progress >= 0.78 && !isSealed) {
+          e.preventDefault();
+          crankTwist();
+        }
+      }
+    });
+
+    function updateLoop() {
       const maxScroll = runway.offsetHeight - window.innerHeight;
       const progress = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+      const scrollDelta = Math.abs(window.scrollY - lastScrollY);
+      lastScrollY = window.scrollY;
 
-      // 3 Phases of the animation
+      // Audio + particles driven by scroll velocity
+      if (scrollDelta > 1 && !isLaunching) {
+        sfx.init();
+        const speedNorm = clamp(scrollDelta / 45, 0, 1);
+        if (progress < 0.45) {
+          sfx.playWind(speedNorm);
+          spawnSpeedLines(Math.ceil(speedNorm * 4), speedNorm);
+        } else if (!isSealed) {
+          sfx.playCrinkle(speedNorm + 0.4);
+        }
+      }
+
+      // 1. Atmosphere crossfade (Day -> Sunset -> Neon)
+      const sunsetOp = clamp((progress - 0.25) / 0.35, 0, 1);
+      const neonOp = clamp((progress - 0.62) / 0.32, 0, 1);
+      skySunset.style.opacity = sunsetOp.toFixed(2);
+      skyNeon.style.opacity = neonOp.toFixed(2);
+      neonGrid.style.opacity = clamp((progress - 0.72) / 0.28, 0, 0.85).toFixed(2);
+      spotlight.style.opacity = (0.15 + neonOp * 0.45 + (isSealed ? 0.25 : 0)).toFixed(2);
+      spotlight.style.transform = `scale(${(0.8 + neonOp * 0.45).toFixed(2)})`;
+
+      // 2. Animation Phases
       const fallT = easeInOut(clamp(progress / 0.45, 0, 1));
       const wrapT = easeInOut(clamp((progress - 0.45) / 0.33, 0, 1));
-      const twistT = easeInOut(clamp((progress - 0.78) / 0.22, 0, 1));
+      const scrollTwistT = easeInOut(clamp((progress - 0.78) / 0.22, 0, 1));
+      const totalTwistT = isSealed ? 1 : clamp(scrollTwistT * 0.65 + (twistCharge / 100) * 0.35, 0, 1);
 
-      // Skyfall vertical drop & wind flutter
-      const dropY = lerp(-240, 0, fallT);
-      const swayX = Math.sin(fallT * Math.PI * 2.5) * 32 * (1 - fallT);
-      const tiltDeg = Math.cos(fallT * Math.PI * 2.5) * 14 * (1 - fallT);
+      // Landing Impact Detection at 45%
+      if (progress >= 0.45 && !landedTriggered) {
+        landedTriggered = true;
+        bouncePhase = 1.0;
+        triggerScreenShake(12);
+        sfx.playImpactThud();
+        spawnShockwave("#ffffff");
+      } else if (progress < 0.4) {
+        landedTriggered = false;
+      }
 
+      // Show Overdrive Mash Panel in final zone
+      if (progress >= 0.82 && !isSealed && !isLaunching) {
+        overdrivePanel.classList.add("visible");
+        // Auto-assist if user scrolls all the way to 100% so nobody gets stuck
+        if (progress >= 0.995 && twistCharge < 35) {
+          twistCharge = 35;
+          twistMeterFill.style.width = "35%";
+        }
+      } else {
+        overdrivePanel.classList.remove("visible");
+      }
+
+      // Squash & Stretch spring decay
+      let scaleX = 1;
+      let scaleY = 1;
+      if (bouncePhase > 0.01) {
+        const wave = Math.sin(bouncePhase * Math.PI * 3) * bouncePhase * 0.18;
+        scaleX = 1 + wave;
+        scaleY = 1 - wave;
+        bouncePhase *= 0.88;
+      }
+      lollipopGroup.setAttribute(
+        "transform",
+        `translate(200 245) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)}) translate(-200 -245)`
+      );
+
+      // Wrapper Skyfall & Flutter
+      const dropY = lerp(-260, 0, fallT);
+      const swayX = Math.sin(fallT * Math.PI * 2.5) * 36 * (1 - fallT);
+      const tiltDeg = Math.cos(fallT * Math.PI * 2.5) * 16 * (1 - fallT);
       wrapperGroup.setAttribute(
         "transform",
         `translate(${swayX.toFixed(1)}, ${dropY.toFixed(1)}) rotate(${tiltDeg.toFixed(1)} 200 245)`
       );
 
-      // Update wrapper morph path
-      const d = buildWrapperPath(wrapT, twistT);
+      const d = buildWrapperPath(wrapT, totalTwistT);
       wrapperClipPath.setAttribute("d", d);
       wrapperOutline.setAttribute("d", d);
 
-      // Subtle perspective squeeze on logo as it hugs the round sweet
-      const logoScaleX = lerp(1.12, 0.94, wrapT);
-      const logoScaleY = lerp(1.08, 0.96, wrapT);
-      stumboLogo.setAttribute("transform", `translate(200, 245) scale(${logoScaleX.toFixed(2)}, ${logoScaleY.toFixed(2)})`);
+      const logoScaleX = lerp(1.14, 0.94, wrapT);
+      const logoScaleY = lerp(1.1, 0.96, wrapT);
+      stumboLogo.setAttribute(
+        "transform",
+        `translate(200, 245) scale(${logoScaleX.toFixed(2)}, ${logoScaleY.toFixed(2)})`
+      );
+      twistCreases.setAttribute("opacity", totalTwistT.toFixed(2));
 
-      // Show twist creases & pop sparkles
-      twistCreases.setAttribute("opacity", twistT.toFixed(2));
-      const popT = clamp((progress - 0.94) / 0.06, 0, 1);
-      sparkles.setAttribute("opacity", popT.toFixed(2));
-      sparkles.setAttribute("transform", `translate(200 245) scale(${lerp(0.85, 1.08, popT).toFixed(2)}) translate(-200 -245)`);
+      // Rocket Launch Sequence
+      if (isLaunching) {
+        launchT += 0.032;
+        const easeLaunch = launchT * launchT;
+        const lx = easeLaunch * 340;
+        const ly = -easeLaunch * 620;
+        const lRot = easeLaunch * 28;
+        assemblyGroup.setAttribute(
+          "transform",
+          `translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${lRot.toFixed(1)} 200 245)`
+        );
+
+        if (launchT >= 1) {
+          // Reset for next Stumbo!
+          isLaunching = false;
+          isSealed = false;
+          twistCharge = 0;
+          twistHits = 0;
+          twistMeterFill.style.width = "0%";
+          rankBanner.classList.remove("show");
+          assemblyGroup.setAttribute("transform", "");
+
+          // Pick next random flavour
+          const others = flavorKeys.filter((k) => k !== currentFlavorKey);
+          setFlavor(others[Math.floor(Math.random() * others.length)]);
+
+          window.scrollTo({ top: 0, behavior: "instant" });
+          lastScrollY = 0;
+        }
+      }
+
+      // Screen Shake
+      if (shakeTime > 0) {
+        const mag = shakeTime * 0.65;
+        const sx = (Math.random() - 0.5) * mag;
+        const sy = (Math.random() - 0.5) * mag;
+        stage.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        shakeTime--;
+      } else {
+        stage.style.transform = "";
+      }
 
       // Parallax clouds
-      cloud1.style.transform = `translateY(${progress * 70}px)`;
-      cloud2.style.transform = `translateY(${progress * 110}px)`;
+      cloud1.style.transform = `translateY(${progress * 90}px)`;
+      cloud1.style.opacity = (1 - neonOp).toFixed(2);
+      cloud2.style.transform = `translateY(${progress * 140}px)`;
+      cloud2.style.opacity = (1 - neonOp).toFixed(2);
 
-      extras(progress, fallT, wrapT);
-
-      // Update HUD
+      // HUD Readouts
       progressFill.style.width = `${(progress * 100).toFixed(1)}%`;
-      if (progress < 0.45) {
-        statusText.textContent = "1 / 3 · FALLING FROM THE SKY";
-        scrollHint.textContent = "↓ Keep scrolling ↓";
-      } else if (progress < 0.78) {
-        statusText.textContent = "2 / 3 · WRAPPING THE SWEET";
-        scrollHint.textContent = "↓ Almost there ↓";
-      } else if (progress < 0.98) {
-        statusText.textContent = "3 / 3 · TWISTING THE SEAL";
-        scrollHint.textContent = "↓ Twist it tight ↓";
+      if (!isSealed) {
+        if (progress < 0.45) {
+          const ft = Math.round(lerp(10000, 0, fallT));
+          statusText.textContent = `ALTITUDE: ${ft.toLocaleString()} FT`;
+          scrollHint.textContent = "↓ SCROLL FAST TO DROP THE WRAPPER ↓";
+        } else if (progress < 0.82) {
+          statusText.textContent = "PHASE 2: CELLOPHANE DRAPE";
+          scrollHint.textContent = "↓ KEEP SCROLLING TO CINCH ↓";
+        } else {
+          statusText.textContent = "PHASE 3: TWIST OVERDRIVE!";
+          scrollHint.textContent = "⚡ MASH CLICK OR SPACEBAR TO SEAL! ⚡";
+        }
       } else {
-        statusText.textContent = "WRAPPED & READY!";
-        scrollHint.textContent = "↑ Scroll up to unwrap ↑";
+        statusText.textContent = "STATUS: FACTORY SEALED!";
       }
+
+      requestAnimationFrame(updateLoop);
     }
 
-    // ---------- EXTRAS ----------
-    const stage = document.getElementById("stage");
-    const streaks = document.getElementById("streaks");
-    const bigTitle = document.getElementById("bigTitle");
-    const lollipop = document.getElementById("lollipop");
-    const shadow = document.getElementById("groundShadow");
-    const autoBtn = document.getElementById("autoBtn");
-    const soundBtn = document.getElementById("soundBtn");
-
-    // Wind streaks while falling
-    for (let i = 0; i < 18; i++) {
-      const el = document.createElement("i");
-      el.className = "streak";
-      el.style.left = (Math.random() * 100).toFixed(1) + "%";
-      el.style.height = (80 + Math.random() * 140).toFixed(0) + "px";
-      el.style.animationDuration = (0.5 + Math.random() * 0.7).toFixed(2) + "s";
-      el.style.animationDelay = (-Math.random() * 1.2).toFixed(2) + "s";
-      streaks.appendChild(el);
-    }
-
-    // Sky drifts from morning to sunset as you scroll
-    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const mix = (a, b, t) => {
-      const A = hex(a), B = hex(b);
-      return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(",")})`;
-    };
-
-    // Sound (WebAudio, no files needed): crinkly noise bursts + thump + pop
-    let actx = null, noiseBuf = null, soundOn = false;
-    function initAudio() {
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.5, actx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    function crinkle(vol) {
-      if (!soundOn) return;
-      const t = actx.currentTime, dur = 0.03 + Math.random() * 0.05;
-      const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-      src.buffer = noiseBuf;
-      src.playbackRate.value = 0.8 + Math.random() * 1.6;
-      f.type = "highpass";
-      f.frequency.value = 2500 + Math.random() * 3000;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(f); f.connect(g); g.connect(actx.destination);
-      src.start(t, Math.random() * 0.3, dur + 0.02);
-    }
-    function blip(f0, f1, vol, dur) {
-      if (!soundOn) return;
-      const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(actx.destination);
-      o.start(t); o.stop(t + dur + 0.02);
-    }
-    soundBtn.addEventListener("click", () => {
-      if (!actx) initAudio();
-      actx.resume();
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+    // Unlock audio on first pointer/wheel gesture
+    ["wheel", "touchstart", "mousedown", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, () => sfx.init(), { once: true, passive: true });
     });
 
-    // Confetti burst when fully wrapped
-    function confetti() {
-      const cols = ["#ffd60a", "#00bbf9", "#ff4d6d", "#ffffff"];
-      for (let i = 0; i < 46; i++) {
-        const e = document.createElement("i");
-        e.className = "confetti";
-        e.style.background = cols[i % 4];
-        stage.appendChild(e);
-        const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 260;
-        e.animate(
-          [
-            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-            { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 160}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
-          ],
-          { duration: 1100 + Math.random() * 700, easing: "cubic-bezier(.1,.7,.3,1)" }
-        ).onfinish = () => e.remove();
-      }
-    }
-
-    // Auto-play for presentations (any wheel/touch/key press cancels it)
-    let auto = null;
-    function stopAuto() {
-      if (auto) { cancelAnimationFrame(auto); auto = null; autoBtn.textContent = "▶ Auto-play"; }
-    }
-    autoBtn.addEventListener("click", () => {
-      if (auto) return stopAuto();
-      const max = runway.offsetHeight - window.innerHeight;
-      const from = window.scrollY, to = from > max - 5 ? 0 : max;
-      const dur = Math.max(600, 9000 * Math.abs(to - from) / max), t0 = performance.now();
-      autoBtn.textContent = "⏸ Stop";
-      const step = (now) => {
-        const k = Math.min((now - t0) / dur, 1);
-        window.scrollTo(0, from + (to - from) * k);
-        if (k < 1) auto = requestAnimationFrame(step); else stopAuto();
-      };
-      auto = requestAnimationFrame(step);
-    });
-    ["wheel", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, stopAuto, { passive: true }));
-
-    // Per-frame extras, called from updateScene()
-    let prevP = 0, acc = 0, done = false;
-    function extras(p, fallT, wrapT) {
-      const root = document.documentElement.style;
-      root.setProperty("--sky-top", mix("#7dd3fc", "#c4b5fd", p));
-      root.setProperty("--sky-bottom", mix("#e0f2fe", "#fed7aa", p));
-
-      streaks.style.opacity = (Math.sin(Math.PI * clamp(p / 0.45, 0, 1)) * 0.8).toFixed(2);
-
-      // Landing impact: candy squashes, shadow swells as the wrapper nears
-      const hit = clamp(1 - Math.abs(p - 0.47) / 0.05, 0, 1), sq = 0.06 * hit;
-      lollipop.setAttribute("transform", `translate(200 454) scale(${(1 + sq * 0.7).toFixed(3)} ${(1 - sq).toFixed(3)}) translate(-200 -454)`);
-      shadow.setAttribute("rx", (lerp(26, 50, fallT) + hit * 6).toFixed(1));
-      shadow.setAttribute("fill", `rgba(15,23,42,${lerp(0.06, 0.18, fallT).toFixed(2)})`);
-
-      // Big "WRAPPED." title
-      const pop = clamp((p - 0.94) / 0.06, 0, 1);
-      bigTitle.style.opacity = pop.toFixed(2);
-      bigTitle.style.transform = `translate(-50%, ${((1 - pop) * 20).toFixed(1)}px) scale(${lerp(0.9, 1, pop).toFixed(3)})`;
-
-      // Sound triggers
-      if (p > 0.45) {
-        acc += Math.abs(p - prevP);
-        let n = 0;
-        while (acc > 0.007 && n++ < 4) { crinkle(0.05 + Math.random() * 0.08); acc -= 0.007; }
-        if (acc > 0.007) acc = 0;
-      }
-      if (prevP < 0.45 && p >= 0.45) blip(140, 50, 0.4, 0.18);
-      if (!done && p >= 0.98) { done = true; confetti(); blip(700, 180, 0.25, 0.15); }
-      else if (p < 0.9) done = false;
-      prevP = p;
-    }
-
-    window.addEventListener("scroll", () => requestAnimationFrame(updateScene), { passive: true });
-    window.addEventListener("resize", updateScene);
-    updateScene();
+    requestAnimationFrame(updateLoop);
   </script>
 </body>
 </html>
